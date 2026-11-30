@@ -2,6 +2,14 @@
 
 Tonkunst is a native SwiftUI iPhone/iPad music client for a Jellyfin collection.
 
+## Screenshots
+
+Tonkunst on an iPhone Air simulator with a sample music library. Select a screenshot to view it at full size.
+
+| Songs | Queue | Now Playing |
+| :---: | :---: | :---: |
+| [<img src="docs/screenshots/songs.webp" width="245" alt="Album covers and track durations in the Songs tab, with the mini-player above the tab bar">](docs/screenshots/songs.webp) | [<img src="docs/screenshots/queue.webp" width="245" alt="Afterglow marked Now Playing, with upcoming tracks above and shaded playback history below">](docs/screenshots/queue.webp) | [<img src="docs/screenshots/now-playing.webp" width="245" alt="Dark-mode player sheet showing the Low Sun album cover, seek slider, and playback controls">](docs/screenshots/now-playing.webp) |
+
 ## Included
 
 - LAN Jellyfin sign-in (including `http://` servers), with successful server connections and access tokens stored in the iOS Keychain
