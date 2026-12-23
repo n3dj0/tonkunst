@@ -27,9 +27,14 @@ struct PlaybackQueue: Codable, Sendable {
     private(set) var upcoming: [QueueEntry] = [] // next first
     var isFull: Bool { upcoming.count >= Self.upcomingLimit }
 
-    @discardableResult mutating func add(_ track: MediaTrack) -> Bool {
-        guard !isFull else { return false }
-        upcoming.append(QueueEntry(track: track))
+    @discardableResult mutating func add(_ track: MediaTrack, playNext: Bool = false) -> Bool {
+        add([track], playNext: playNext)
+    }
+
+    @discardableResult mutating func add(_ tracks: [MediaTrack], playNext: Bool = false) -> Bool {
+        guard tracks.count <= Self.upcomingLimit - upcoming.count else { return false }
+        let entries = tracks.map { QueueEntry(track: $0) }
+        upcoming.insert(contentsOf: entries, at: playNext ? 0 : upcoming.endIndex)
         return true
     }
 
@@ -82,39 +87,29 @@ struct PlaybackQueue: Codable, Sendable {
         return current
     }
 
-    @discardableResult mutating func playNext(_ id: UUID) -> Bool {
-        if let index = upcoming.firstIndex(where: { $0.id == id }) {
-            upcoming.insert(upcoming.remove(at: index), at: 0)
-            return true
-        }
-        guard !isFull, let entry = (history + (current.map { [$0] } ?? [])).first(where: { $0.id == id }) else { return false }
-        upcoming.insert(QueueEntry(track: entry.track), at: 0)
-        return true
+    mutating func playNext(_ id: UUID) {
+        guard let index = upcoming.firstIndex(where: { $0.id == id }), index != 0 else { return }
+        upcoming.insert(upcoming.remove(at: index), at: 0)
     }
 
-    mutating func remove(_ id: UUID) {
-        history.removeAll { $0.id == id }
-        upcoming.removeAll { $0.id == id }
-        if current?.id == id { current = nil }
+    mutating func moveUpcoming(from offsets: IndexSet, to destination: Int, in displayed: [QueueEntry]) {
+        // Playback can advance while the user is dragging. Never apply stale row offsets.
+        guard upcoming.elementsEqual(displayed, by: { $0.id == $1.id }),
+              offsets.allSatisfy(upcoming.indices.contains),
+              (0...upcoming.endIndex).contains(destination) else { return }
+        upcoming.moveSubranges(RangeSet(offsets, within: upcoming), to: destination)
     }
 
-    func canMove(_ id: UUID, up: Bool) -> Bool {
-        if let index = upcoming.firstIndex(where: { $0.id == id }) {
-            return upcoming.indices.contains(index + (up ? 1 : -1))
-        }
-        if let index = history.firstIndex(where: { $0.id == id }) {
-            return history.indices.contains(index + (up ? -1 : 1))
-        }
-        return false
+    mutating func removeUpcoming(_ ids: Set<UUID>) {
+        upcoming.removeAll { ids.contains($0.id) }
     }
 
-    mutating func move(_ id: UUID, up: Bool) {
-        guard canMove(id, up: up) else { return }
-        if let index = upcoming.firstIndex(where: { $0.id == id }) {
-            upcoming.swapAt(index, index + (up ? 1 : -1))
-        } else if let index = history.firstIndex(where: { $0.id == id }) {
-            history.swapAt(index, index + (up ? -1 : 1))
-        }
+    mutating func clearUpcoming() {
+        upcoming.removeAll()
+    }
+
+    mutating func removeFromHistory(_ ids: Set<UUID>) {
+        history.removeAll { ids.contains($0.id) }
     }
 
     mutating func shuffle() { upcoming.shuffle() }

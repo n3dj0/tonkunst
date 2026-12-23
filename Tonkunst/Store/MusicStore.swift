@@ -438,15 +438,6 @@ final class MusicStore {
         advancePlayback(afterFinishing: false)
     }
 
-    func startQueue() {
-        guard !isPlaying else { return }
-        if let entry = queue.current, canStartPlayback(entry.track) {
-            play(entry.track, preservingQueue: true)
-        } else {
-            next()
-        }
-    }
-
     private func advancePlayback(afterFinishing: Bool) {
         guard let entry = queue.advance(repeatMode: repeatMode, afterFinishing: afterFinishing, canPlay: canStartPlayback) else {
             return
@@ -465,9 +456,11 @@ final class MusicStore {
         playQueueTrack(entry.track)
     }
 
-    func addToQueue(_ track: MediaTrack) {
-        guard track.belongs(to: profile), !isRestoringSession else { return }
-        if !queue.add(track) { errorMessage = String(localized: "The Queue can hold up to 1,000 upcoming songs.", bundle: AppLocalization.bundle) }
+    func addToQueue(_ tracks: [MediaTrack], playNext: Bool = false) {
+        guard !isRestoringSession, tracks.allSatisfy({ $0.belongs(to: profile) }) else { return }
+        if !queue.add(tracks, playNext: playNext) {
+            errorMessage = String(localized: "The Queue can hold up to 1,000 upcoming songs.", bundle: AppLocalization.bundle)
+        }
     }
 
     func playFromQueue(_ id: UUID) {
@@ -475,20 +468,15 @@ final class MusicStore {
         playQueueTrack(entry.track)
     }
 
-    func queuePlayNext(_ id: UUID) {
-        if !queue.playNext(id) { errorMessage = String(localized: "The Queue can hold up to 1,000 upcoming songs.", bundle: AppLocalization.bundle) }
+    func queuePlayNext(_ id: UUID) { queue.playNext(id) }
+
+    func moveUpcoming(from offsets: IndexSet, to destination: Int, in displayed: [QueueEntry]) {
+        queue.moveUpcoming(from: offsets, to: destination, in: displayed)
     }
 
-    func removeFromQueue(_ id: UUID) {
-        let isCurrent = queue.current?.id == id
-        queue.remove(id)
-        if isCurrent {
-            stopPlayerOnly()
-            advancePlayback(afterFinishing: false)
-        }
-    }
-
-    func moveInQueue(_ id: UUID, up: Bool) { queue.move(id, up: up) }
+    func removeUpcoming(_ ids: Set<UUID>) { queue.removeUpcoming(ids) }
+    func clearUpcoming() { queue.clearUpcoming() }
+    func removeFromHistory(_ ids: Set<UUID>) { queue.removeFromHistory(ids) }
 
     func toggleShuffle() {
         isShuffled.toggle()

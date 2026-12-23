@@ -26,7 +26,7 @@ struct LibraryView: View {
         TabView(selection: tabSelection) {
             SongsView(showAccount: $showAccount).miniPlayerContainer(expanded: $showPlayer).tabItem { Label("Songs", systemImage: "music.note.list") }.tag(0)
             ArtistsView(showAccount: $showAccount).miniPlayerContainer(expanded: $showPlayer).tabItem { Label("Artists", systemImage: "person.2") }.tag(1)
-            QueueView(showAccount: $showAccount).miniPlayerContainer(expanded: $showPlayer).tabItem { Label("Queue", systemImage: "music.note.list") }.tag(2)
+            QueueView(showAccount: $showAccount).miniPlayerContainer(expanded: $showPlayer).tabItem { Label("Queue", systemImage: "list.bullet") }.tag(2)
             OfflineView(showAccount: $showAccount).miniPlayerContainer(expanded: $showPlayer).tabItem { Label("Offline", systemImage: "iphone.gen3") }.tag(3)
             SearchView(showAccount: $showAccount, isSearchPresented: $isSearchPresented, isActive: selectedTab == 4).miniPlayerContainer(expanded: $showPlayer).tabItem { Label("Search", systemImage: "magnifyingglass") }.tag(4)
         }
@@ -110,8 +110,8 @@ private struct MiniPlayerScrollClearance: ViewModifier {
     }
 }
 
-private extension View {
-    func miniPlayerContainer(expanded: Binding<Bool>) -> some View {
+extension View {
+    fileprivate func miniPlayerContainer(expanded: Binding<Bool>) -> some View {
         modifier(MiniPlayerContainer(expanded: expanded))
     }
 
@@ -362,202 +362,6 @@ private struct ArtistTracksView: View {
     }
 }
 
-private enum QueueRowState {
-    case upcoming, current, played
-    var title: String {
-        switch self {
-        case .upcoming: String(localized: "Upcoming", bundle: AppLocalization.bundle)
-        case .current: String(localized: "Now Playing", bundle: AppLocalization.bundle)
-        case .played: String(localized: "Played", bundle: AppLocalization.bundle)
-        }
-    }
-}
-
-private struct QueueListRow: Identifiable {
-    let entry: QueueEntry
-    let state: QueueRowState
-    var id: UUID { entry.id }
-}
-
-struct QueueView: View {
-    @Environment(MusicStore.self) private var store
-    @Environment(\.miniPlayerClearance) private var playerClearance
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Binding var showAccount: Bool
-    @State private var isBrandVisible = true
-    @State private var selectionAnimationID: UUID?
-
-    private var isEmpty: Bool {
-        store.queue.current == nil && store.queue.history.isEmpty && store.queue.upcoming.isEmpty
-    }
-
-    private var rows: [QueueListRow] {
-        var rows = store.queue.upcoming.reversed().map { QueueListRow(entry: $0, state: .upcoming) }
-        if let entry = store.queue.current { rows.append(QueueListRow(entry: entry, state: .current)) }
-        rows += store.queue.history.map { QueueListRow(entry: $0, state: .played) }
-        return rows
-    }
-
-    private var queueMovementAnimation: Animation? {
-        reduceMotion ? nil : .smooth(duration: 0.45)
-    }
-
-    var body: some View {
-        NavigationStack {
-            Group {
-                if isEmpty {
-                    ContentUnavailableView("Your Queue", systemImage: "music.note.list",
-                        description: Text("Long-press a song in any list and choose Add to Queue."))
-                } else {
-                    GeometryReader { geometry in
-                        ScrollViewReader { proxy in
-                            List {
-                                Section {
-                                    if store.queue.upcoming.isEmpty {
-                                        ContentUnavailableView("Up Next", systemImage: "text.badge.plus",
-                                            description: Text("Long-press a song in any list and choose Add to Queue. Your upcoming songs will appear here."))
-                                            .frame(maxWidth: .infinity, minHeight: max(0, geometry.size.height / 2 - 40))
-                                            .listRowInsets(EdgeInsets())
-                                            .listRowSeparator(.hidden)
-                                            .listRowBackground(Color.clear)
-                                    }
-                                    // One collection preserves each occurrence's identity as it moves between states.
-                                    ForEach(rows) { row in
-                                        queueRow(row.entry, state: row.state, proxy: proxy)
-                                    }
-                                }
-                                .listSectionSeparator(.hidden, edges: .all)
-                            }
-                            .listStyle(.plain)
-                            .animation(queueMovementAnimation, value: store.queue.current?.id)
-                            .contentMargins(.top, store.queue.upcoming.isEmpty ? 0 : max(0, geometry.size.height / 2 - 40), for: .scrollContent)
-                            .contentMargins(.bottom, max(playerClearance, geometry.size.height / 2 - 40), for: .scrollContent)
-                            .tonkunstBrandVisibility($isBrandVisible)
-                            .onAppear {
-                                if let id = store.queue.current?.id { proxy.scrollTo(id, anchor: .center) }
-                            }
-                            .onChange(of: store.queue.current?.id) { _, id in
-                                guard selectionAnimationID == nil, let id else { return }
-                                withAnimation(queueMovementAnimation) { proxy.scrollTo(id, anchor: .center) }
-                            }
-                            .onChange(of: store.queue.upcoming.isEmpty) { _, _ in
-                                guard selectionAnimationID == nil, let id = store.queue.current?.id else { return }
-                                withAnimation(queueMovementAnimation) { proxy.scrollTo(id, anchor: .center) }
-                            }
-                        }
-                    }
-                }
-            }
-            .onChange(of: isEmpty) { _, empty in
-                if empty { isBrandVisible = true }
-            }
-            .libraryHeaderSpacing()
-            .ambientScreen()
-            .navigationTitle(isBrandVisible ? "" : String(localized: "Queue", bundle: AppLocalization.bundle))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    if isBrandVisible { TonkunstBrand() }
-                }
-                .sharedBackgroundVisibility(.hidden)
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button("Start Queue", systemImage: "play.fill") { store.startQueue() }
-                        .labelStyle(.iconOnly)
-                        .disabled(store.isPlaying || !(
-                            store.queue.current.map { store.canPlay($0.track) } == true ||
-                            store.queue.upcoming.contains { store.canPlay($0.track) }
-                        ))
-                    ConnectionPill()
-                    AccountButton(showAccount: $showAccount)
-                }
-            }
-        }
-    }
-
-    private func queueRow(_ entry: QueueEntry, state: QueueRowState, proxy: ScrollViewProxy) -> some View {
-        Button {
-            selectQueueEntry(entry.id, proxy: proxy)
-        } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                if state == .current {
-                    HStack(spacing: 4) {
-                        Text(state.title)
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(Color(uiColor: .systemBackground))
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Color(uiColor: .secondaryLabel), in: RoundedRectangle(cornerRadius: 3))
-                            .layoutPriority(1)
-                        Color(uiColor: .secondaryLabel)
-                            .frame(height: 1)
-                            .accessibilityHidden(true)
-                    }
-                }
-                TrackRowLabel(track: entry.track,
-                              subtitle: state == .current ? entry.track.artist : "\(entry.track.artist) · \(state.title)",
-                              isOffline: store.offline.contains(entry.track),
-                              isActive: state == .current,
-                              titleWeight: state == .current ? .bold : .regular,
-                              isDurationSecondary: false)
-            }
-            .mediaListRow()
-        }
-        .buttonStyle(.plain)
-        .disabled(!store.canPlay(entry.track))
-        .accessibilityHint("Play this song from the beginning")
-        .foregroundStyle(state == .played ? .secondary : .primary)
-        .listRowInsets(MediaListLayout.insets)
-        .listRowSeparator(.hidden, edges: .all)
-        .listRowBackground(queueRowBackground(entry, state: state))
-        .contextMenu {
-            Button("Add to Queue", systemImage: "text.badge.plus") { store.addToQueue(entry.track) }
-            Button("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward") { store.queuePlayNext(entry.id) }
-            Button("Move Up", systemImage: "arrow.up") { store.moveInQueue(entry.id, up: true) }
-                .disabled(!store.queue.canMove(entry.id, up: true))
-            Button("Move Down", systemImage: "arrow.down") { store.moveInQueue(entry.id, up: false) }
-                .disabled(!store.queue.canMove(entry.id, up: false))
-            Button("Delete from Queue", systemImage: "trash", role: .destructive) { store.removeFromQueue(entry.id) }
-        }
-    }
-
-    private func selectQueueEntry(_ id: UUID, proxy: ScrollViewProxy) {
-        let animationID = UUID()
-        selectionAnimationID = animationID
-        withAnimation(queueMovementAnimation, completionCriteria: .removed) {
-            store.playFromQueue(id)
-        } completion: {
-            // A newer tap owns the final scroll if the user selects songs in quick succession.
-            guard selectionAnimationID == animationID else { return }
-            selectionAnimationID = nil
-            guard let currentID = store.queue.current?.id else { return }
-            withAnimation(queueMovementAnimation) { proxy.scrollTo(currentID, anchor: .center) }
-        }
-    }
-
-    @ViewBuilder
-    private func queueRowBackground(_ entry: QueueEntry, state: QueueRowState) -> some View {
-        if state == .current {
-            Color.clear
-                .overlay(alignment: .bottom) {
-                    Color(uiColor: .secondaryLabel)
-                        .frame(height: 1)
-                        .padding(.horizontal, 16)
-                }
-                .accessibilityHidden(true)
-        } else {
-            ZStack(alignment: .bottom) {
-                state == .played ? Color.gray.opacity(0.15) : Color.clear
-                // Own the dividers so neither neighbor can add a line against the current song.
-                if state == .played || store.queue.current == nil || entry.id != store.queue.upcoming.first?.id {
-                    Divider()
-                        .padding(.leading, MediaListLayout.horizontalInset + MediaListLayout.artworkSize + MediaListLayout.spacing)
-                        .padding(.trailing, 16)
-                }
-            }
-        }
-    }
-}
-
 struct OfflineView: View {
     @Environment(MusicStore.self) private var store
     @Binding var showAccount: Bool
@@ -617,7 +421,10 @@ struct SearchView: View {
 
     var body: some View {
         NavigationStack {
-            SearchResultsView(query: query, isActive: isActive)
+            SearchResultsView(query: query, isActive: isActive) { track in
+                SongRow(track: track)
+            }
+            .miniPlayerScrollClearance()
             .libraryHeaderSpacing()
             .ambientScreen()
             .navigationTitle("")
@@ -640,10 +447,12 @@ struct SearchView: View {
     }
 }
 
-private struct SearchResultsView: View {
+struct SearchResultsView<Row: View>: View {
     @Environment(MusicStore.self) private var store
     let query: String
     let isActive: Bool
+    var showAllWhenEmpty = false
+    @ViewBuilder var row: (MediaTrack) -> Row
     @State private var results: [MediaTrack] = []
     @State private var completedRequest: Request?
     @State private var snapshot: (revision: MusicStore.LibraryRevision, tracks: [MediaTrack])?
@@ -664,12 +473,11 @@ private struct SearchResultsView: View {
         // Keep the search host mounted when moving between empty, loading and
         // populated states, including during keyboard-driven layout changes.
         List(hasCurrentResults ? results : []) { track in
-            SongRow(track: track).ambientRows()
+            row(track).ambientRows()
         }
         .listStyle(.plain)
-        .miniPlayerScrollClearance()
         .overlay {
-            if query.isEmpty {
+            if query.isEmpty && !showAllWhenEmpty {
                 ContentUnavailableView(
                     "Search Your Music",
                     systemImage: "magnifyingglass",
@@ -677,12 +485,14 @@ private struct SearchResultsView: View {
                 )
             } else if !hasCurrentResults {
                 ProgressView().accessibilityLabel(Text("Search"))
+            } else if results.isEmpty && query.isEmpty {
+                ContentUnavailableView("No Songs Yet", systemImage: "music.note")
             } else if results.isEmpty {
                 ContentUnavailableView.search(text: query)
             }
         }
         .task(id: request) {
-            guard request.isActive, !request.query.isEmpty, !hasCurrentResults else { return }
+            guard request.isActive, showAllWhenEmpty || !request.query.isEmpty, !hasCurrentResults else { return }
             // Only obtain a new library snapshot when its content changes. In
             // offline mode, obtaining tracks also authorizes and sorts metadata.
             if snapshot?.revision != request.revision {
@@ -690,7 +500,8 @@ private struct SearchResultsView: View {
             }
             guard let snapshot else { return }
             do {
-                let matches = try await LibrarySearch.results(for: request.query, in: snapshot.tracks)
+                let matches = request.query.isEmpty ? snapshot.tracks
+                    : try await LibrarySearch.results(for: request.query, in: snapshot.tracks)
                 try Task.checkCancellation()
                 results = matches
                 completedRequest = request

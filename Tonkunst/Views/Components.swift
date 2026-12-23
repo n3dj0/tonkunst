@@ -104,7 +104,6 @@ enum MediaListLayout {
 }
 
 private struct MediaListRowModifier: ViewModifier {
-    // Includes room for the Queue's status label without enlarging its current row.
     @ScaledMetric(relativeTo: .body) private var contentHeight: CGFloat = 68
 
     func body(content: Content) -> some View {
@@ -119,14 +118,12 @@ struct TrackRowLabel: View {
     let subtitle: String
     let isOffline: Bool
     var isActive = false
-    var titleWeight: Font.Weight = .medium
-    var isDurationSecondary = true
 
     var body: some View {
         HStack(spacing: MediaListLayout.spacing) {
             Artwork(track: track, size: MediaListLayout.artworkSize)
             VStack(alignment: .leading, spacing: 3) {
-                MarqueeText(text: track.title, font: .body.weight(titleWeight), isActive: isActive)
+                MarqueeText(text: track.title, font: .body.weight(.medium), isActive: isActive)
                 Text(subtitle)
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -136,10 +133,22 @@ struct TrackRowLabel: View {
             if isOffline { OfflineBadge().fixedSize() }
             Text(track.formattedDuration)
                 .font(.caption.monospacedDigit())
-                .foregroundStyle(isDurationSecondary ? .secondary : .primary)
+                .foregroundStyle(.secondary)
                 .fixedSize()
         }
         .contentShape(Rectangle())
+    }
+}
+
+struct QueueActions: View {
+    @Environment(MusicStore.self) private var store
+    let track: MediaTrack
+
+    var body: some View {
+        Button("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward") {
+            store.addToQueue([track], playNext: true)
+        }
+        Button("Add to Queue", systemImage: "text.badge.plus") { store.addToQueue([track]) }
     }
 }
 
@@ -160,7 +169,7 @@ struct SongRow: View {
         .listRowInsets(MediaListLayout.insets)
         .disabled(!store.canPlay(track))
         .contextMenu {
-            Button("Add to Queue", systemImage: "text.badge.plus") { store.addToQueue(track) }
+            QueueActions(track: track)
             Button(store.offline.contains(track) ? String(localized: "Remove Download", bundle: AppLocalization.bundle) : String(localized: "Download for Offline", bundle: AppLocalization.bundle),
                    systemImage: store.offline.contains(track) ? "trash" : "arrow.down.circle") {
                 Task { await store.toggleDownload(track) }

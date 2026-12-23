@@ -6,6 +6,7 @@ import Foundation
     }
     static func main() {
         testQueueSelection()
+        testUpcomingEdits()
         var queue = PlaybackQueue()
         assert(queue.advance(repeatMode: .off, afterFinishing: false, canPlay: { _ in true }) == nil)
         for i in 0..<1000 { assert(queue.add(track(i))) }
@@ -23,14 +24,11 @@ import Foundation
         assert(queue.advance(repeatMode: .one, afterFinishing: false, canPlay: { _ in true })?.id != current.id)
         assert(queue.previous(canPlay: { _ in true })?.id == current.id)
         let last = queue.upcoming.last!
-        assert(queue.playNext(last.id) && queue.upcoming.first?.id == last.id)
-        queue.move(last.id, up: true)
-        assert(queue.upcoming[1].id == last.id)
-        queue.move(last.id, up: false)
+        queue.playNext(last.id)
         assert(queue.upcoming.first?.id == last.id)
-        queue.remove(last.id)
+        queue.removeUpcoming([last.id])
         assert(!queue.upcoming.contains { $0.id == last.id })
-        assert(queue.playNext(current.id))
+        assert(queue.add(current.track, playNext: true))
         assert(queue.upcoming.first?.track.id == current.track.id && queue.upcoming.first?.id != current.id)
         let ids = Set(queue.upcoming.map(\.id))
         queue.shuffle()
@@ -39,8 +37,6 @@ import Foundation
         queue.start(QueueEntry(track: track(1)))
         assert(queue.advance(repeatMode: .off, afterFinishing: true, canPlay: { _ in true }) == nil)
         assert(queue.advance(repeatMode: .all, afterFinishing: true, canPlay: { _ in true })?.track.id == "1")
-        queue.remove(queue.current!.id)
-        assert(queue.current == nil)
         queue = PlaybackQueue()
         assert(queue.add(track(1)) && queue.add(track(2)))
         assert(queue.advance(repeatMode: .off, afterFinishing: true, canPlay: { $0.id == "2" })?.track.id == "2")
@@ -70,7 +66,7 @@ import Foundation
             let other = try storage.load(account: "account-b", token: nil)
             assert(other.current == nil && other.upcoming.isEmpty)
             var edited = restored
-            edited.remove(edited.upcoming[0].id)
+            edited.removeUpcoming([edited.upcoming[0].id])
             try storage.save(edited, account: "account-a")
             let reread = try storage.load(account: "account-a", token: nil)
             assert(reread.upcoming.count == 1)
@@ -80,6 +76,52 @@ import Foundation
         } catch { fatalError("Persistence test failed: \(error)") }
         print("Queue persistence tests passed: restoration, occurrence identities, account isolation, edits, credential stripping and corrupt storage.")
         print("Queue tests passed: limits, history, duplicates, ordering, removal, shuffle, repeat and unavailable songs.")
+    }
+
+    static func testUpcomingEdits() {
+        var queue = PlaybackQueue()
+        let played = QueueEntry(track: track(1))
+        let current = QueueEntry(track: track(2))
+        queue.start(played)
+        queue.start(current)
+        assert(queue.add([track(3), track(4), track(3), track(5)]))
+        assert(queue.upcoming.map(\.track.id) == ["3", "4", "3", "5"])
+        let original = queue.upcoming
+        let ids = original.map(\.id)
+        assert(Set(ids).count == ids.count)
+
+        // Native list moves use the destination before removing source rows.
+        queue.moveUpcoming(from: [0], to: 4, in: original)
+        assert(queue.upcoming.map(\.id) == [ids[1], ids[2], ids[3], ids[0]])
+        queue.moveUpcoming(from: [1, 3], to: 0, in: queue.upcoming)
+        assert(queue.upcoming.map(\.id) == [ids[2], ids[0], ids[1], ids[3]])
+        queue.playNext(ids[3])
+        assert(queue.upcoming.map(\.id) == [ids[3], ids[2], ids[0], ids[1]])
+        queue.removeUpcoming([ids[0], ids[1], current.id])
+        assert(queue.upcoming.map(\.id) == [ids[3], ids[2]])
+        assert(queue.current?.id == current.id && queue.history.first?.id == played.id)
+
+        let displayed = queue.upcoming
+        let next = queue.advance(repeatMode: .off, afterFinishing: false, canPlay: { _ in true })
+        assert(next?.id == ids[3])
+        assert(queue.add(track(6)))
+        let changed = queue.upcoming.map(\.id)
+        queue.moveUpcoming(from: [0], to: 2, in: displayed)
+        queue.moveUpcoming(from: [2], to: 0, in: queue.upcoming)
+        queue.removeUpcoming([ids[3]])
+        queue.playNext(ids[3])
+        assert(queue.upcoming.map(\.id) == changed && queue.current?.id == next?.id)
+
+        queue.clearUpcoming()
+        assert(queue.upcoming.isEmpty && queue.current?.id == next?.id)
+        assert(queue.history.map(\.id) == [current.id, played.id])
+        queue.removeFromHistory([played.id])
+        assert(queue.history.map(\.id) == [current.id])
+        assert(queue.add(Array(repeating: track(7), count: PlaybackQueue.upcomingLimit - 1)))
+        assert(!queue.add([track(8), track(9)]))
+        assert(queue.add(track(10), playNext: true))
+        assert(queue.upcoming.first?.track.id == "10" && queue.isFull)
+        print("Queue edit tests passed: ordered additions, moves, duplicates, stale gestures, clearing and capacity.")
     }
 
     static func testQueueSelection() {

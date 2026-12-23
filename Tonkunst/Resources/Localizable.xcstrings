@@ -177,6 +177,22 @@
         }
       }
     },
+    "Add (%lld)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinzufügen (%lld)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add (%lld)"
+          }
+        }
+      }
+    },
     "Add Another Account" : {
       "localizations" : {
         "de" : {
@@ -189,6 +205,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add Another Account"
+          }
+        }
+      }
+    },
+    "Add Songs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titel hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Songs"
           }
         }
       }
@@ -338,6 +370,22 @@
         }
       }
     },
+    "Cancel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
     "Changes the background. Five backgrounds available." : {
       "localizations" : {
         "de" : {
@@ -386,6 +434,22 @@
         }
       }
     },
+    "Choose songs to play next or add them from your library." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle die nächsten Titel aus oder füge sie aus deiner Mediathek hinzu."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose songs to play next or add them from your library."
+          }
+        }
+      }
+    },
     "Choose the account that owns this song to manage its download." : {
       "localizations" : {
         "de" : {
@@ -398,6 +462,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose the account that owns this song to manage its download."
+          }
+        }
+      }
+    },
+    "Clear" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leeren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        }
+      }
+    },
+    "Clear Up Next" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warteschlange leeren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear Up Next"
+          }
+        }
+      }
+    },
+    "Clear Up Next?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warteschlange leeren?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear Up Next?"
           }
         }
       }
@@ -494,22 +606,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connecting to Jellyfin…"
-          }
-        }
-      }
-    },
-    "Delete from Queue" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aus Warteschlange löschen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete from Queue"
           }
         }
       }
@@ -786,6 +882,22 @@
         }
       }
     },
+    "History" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlauf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History"
+          }
+        }
+      }
+    },
     "Idle" : {
       "localizations" : {
         "de" : {
@@ -1042,70 +1154,6 @@
         }
       }
     },
-    "Long-press a song in any list and choose Add to Queue." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Halte einen Titel in einer Liste gedrückt und wähle Zur Warteschlange hinzufügen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Long-press a song in any list and choose Add to Queue."
-          }
-        }
-      }
-    },
-    "Long-press a song in any list and choose Add to Queue. Your upcoming songs will appear here." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Halte einen Titel in einer Liste gedrückt und wähle Zur Warteschlange hinzufügen. Hier erscheinen deine nächsten Titel."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Long-press a song in any list and choose Add to Queue. Your upcoming songs will appear here."
-          }
-        }
-      }
-    },
-    "Move Down" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nach unten verschieben"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Move Down"
-          }
-        }
-      }
-    },
-    "Move Up" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nach oben verschieben"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Move Up"
-          }
-        }
-      }
-    },
     "Next track" : {
       "localizations" : {
         "de" : {
@@ -1166,6 +1214,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No Offline Music"
+          }
+        }
+      }
+    },
+    "No Recently Played Songs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine zuletzt gespielten Titel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Recently Played Songs"
           }
         }
       }
@@ -1506,22 +1570,6 @@
         }
       }
     },
-    "Played" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wiedergegeben"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Played"
-          }
-        }
-      }
-    },
     "Port" : {
       "localizations" : {
         "de" : {
@@ -1663,6 +1711,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove Download"
+          }
+        }
+      }
+    },
+    "Remove from Queue" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus der Warteschlange entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from Queue"
           }
         }
       }
@@ -1871,22 +1935,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Standard"
-          }
-        }
-      }
-    },
-    "Start Queue" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warteschlange starten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start Queue"
           }
         }
       }
@@ -2100,22 +2148,6 @@
         }
       }
     },
-    "Upcoming" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bevorstehend"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Upcoming"
-          }
-        }
-      }
-    },
     "URL" : {
       "localizations" : {
         "de" : {
@@ -2181,18 +2213,18 @@
         }
       }
     },
-    "Your Queue" : {
+    "Your Queue Is Empty" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Warteschlange"
+            "value" : "Deine Warteschlange ist leer"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your Queue"
+            "value" : "Your Queue Is Empty"
           }
         }
       }

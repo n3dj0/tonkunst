@@ -6,9 +6,9 @@ Tonkunst is a native SwiftUI iPhone/iPad music client for a Jellyfin collection.
 
 Tonkunst on an iPhone Air simulator with a sample music library. Select a screenshot to view it at full size.
 
-| Songs | Queue | Now Playing |
-| :---: | :---: | :---: |
-| [<img src="docs/screenshots/songs.webp" width="245" alt="Album covers and track durations in the Songs tab, with the mini-player above the tab bar">](docs/screenshots/songs.webp) | [<img src="docs/screenshots/queue.webp" width="245" alt="Afterglow marked Now Playing, with upcoming tracks above and shaded playback history below">](docs/screenshots/queue.webp) | [<img src="docs/screenshots/now-playing.webp" width="245" alt="Dark-mode player sheet showing the Low Sun album cover, seek slider, and playback controls">](docs/screenshots/now-playing.webp) |
+| Songs | Now Playing |
+| :---: | :---: |
+| [<img src="docs/screenshots/songs.webp" width="245" alt="Album covers and track durations in the Songs tab, with the mini-player above the tab bar">](docs/screenshots/songs.webp) | [<img src="docs/screenshots/now-playing.webp" width="245" alt="Dark-mode player sheet showing the Low Sun album cover, seek slider, and playback controls">](docs/screenshots/now-playing.webp) |
 
 ## Included
 
@@ -45,9 +45,13 @@ Queue and offline-file persistence run in serial actors away from the UI thread.
 
 ## Queue and playback
 
-Long-press a song in any song list and choose **Add to Queue**. The Queue holds up to 1,000 upcoming occurrences and the latest 100 played occurrences. Duplicate songs are supported. Tap a song in the library to play it immediately while retaining upcoming songs. Use the **Play** icon in the Queue toolbar, to the left of the connection and account controls, to start or resume the Queue.
+Open **Queue** and tap **Add Songs** or **+**. Search by title, artist, or album, then select songs in the order you want to hear them and tap **Add**. You can also long-press a song in your library and choose **Play Next** to put it first or **Add to Queue** to put it last.
 
-The Queue opens centered on the bold current song. Upcoming songs are above it, with the next song closest to the current song. Shaded played songs are below, newest first. Tap any playable Queue song to play it from the beginning. Replaying a played song moves that occurrence out of history into the centered current position and places the previous current song at the top of history, retaining upcoming songs. Long-press for **Play Next**, **Delete from Queue**, **Move Up**, or **Move Down**. Movement follows the visual direction within upcoming or played songs; the current song remains the boundary. Play Next on a played/current song adds a new occurrence. Deleting the current song advances playback. The Queue is saved on this device after each change and restored after app relaunch, including history, the current song, and upcoming songs. Playback stays paused and resumes the current song from its beginning. Each account has its own saved Queue; switching accounts or signing out does not delete it. It does not sync to Jellyfin.
+**Up Next** lists songs in playback order. Tap a song to play it immediately, or long-press it and choose **Play Next** to move it to the front. Tap **Edit** to drag songs into a new order. Swipe left to remove a song or tap **Clear** to remove all upcoming songs without interrupting playback.
+
+The same mini-player stays above the tab bar on every tab, including **Queue**. Tap the artwork or song title to open **Now Playing**. The clock button in **Queue** opens **History**, with the most recently played songs first. Tap a song to replay it or swipe left to remove it from history.
+
+Each account keeps its own queue on this device, including the current song, up to 1,000 upcoming songs and the last 100 played songs. You can queue the same song more than once. Playback stays paused after relaunch and starts from the beginning of the current song when resumed.
 
 Shuffle randomizes upcoming songs when enabled; turning it off retains that visible order. Previous returns to a played song (or restarts after four seconds), placing the current song back in upcoming; at the upcoming limit it restarts instead. Repeat cycles Off → All songs → One song. All replays retained history and the current song after upcoming songs finish. One repeats on completion; Next still advances. Unavailable songs remain queued and are skipped until playable.
 
@@ -63,7 +67,7 @@ The app declares its app-only UserDefaults use in `PrivacyInfo.xcprivacy`, retai
 
 ## Ambient backgrounds
 
-Tap the **Tonkunst** wordmark in any tab's header to cycle through Standard → Aurora → Dusk → Lagoon → Ember → Standard. The selection is saved on the device and shared across tabs, detail screens, and sheets. Standard retains the system light/dark background; each gradient adapts to the current appearance and drifts over a two-minute cycle.
+Tap the **Tonkunst** wordmark on Songs, Artists, Offline, or Search to cycle through Standard → Aurora → Dusk → Lagoon → Ember → Standard. The selection is saved on the device and shared across tabs, detail screens, and sheets. Standard retains the system light/dark background; each gradient adapts to the current appearance and drifts over a two-minute cycle.
 
 The wordmark remains visually unchanged and is a labeled, 44-point-high button for VoiceOver and other assistive controls. Reduce Motion freezes the gradient. Reduce Transparency freezes and further mutes it; Increase Contrast strengthens the neutral background overlay. Animation pauses while the app is inactive. Gradient modes make list and form rows transparent so the animation covers the entire screen, including beneath Liquid Glass controls. Standard restores the native row backgrounds.
 
